@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14110e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>내 음원 보관함 · 5개 레이블</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #14110e;
+  --bg-2: #1c1814;
+  --surface: #231e19;
+  --surface-hover: #2d261f;
+  --line: rgba(245, 238, 226, 0.10);
+  --line-strong: rgba(245, 238, 226, 0.20);
+  --text: #f5eee2;
+  --muted: #b0a493;
+  --brass: #e4b45e;
+  --brass-soft: rgba(228, 180, 94, 0.16);
+  --ok: #7bc98d;
+  --soon: #e4b45e;
+  --proc: #e8846b;
+  --fav: #ff6e7e;
+  --radius: 14px;
+  --player-h: 118px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 38% at 50% -8%, rgba(228, 180, 94, 0.16), transparent 70%),
+    linear-gradient(180deg, #191410 0%, #14110e 260px);
+  padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom) + 28px);
+}
+
+button, input, a { font-family: inherit; color: inherit; }
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand-title {
+  margin: 0;
+  font-family: "Hahmlet", serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.brand-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brand-sub .mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--brass);
+}
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stats-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.stats-chip strong { color: var(--text); }
+.install-btn {
+  display: none;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--brass);
+  color: #14110e;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.install-btn.show { display: inline-flex; align-items: center; gap: 5px; }
+.install-btn:active { transform: scale(0.96); }
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 10px;
+  min-width: 0;
+}
+.search-box { position: relative; display: flex; align-items: center; }
+.search-box svg {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  stroke: var(--muted);
+  pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 40px 10px 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+.search-box input:focus { border-color: var(--brass); }
+.search-box input::placeholder { color: var(--muted); }
+.search-clear {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear.show { display: flex; }
+
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.strip::-webkit-scrollbar { display: none; }
+
+.crate-tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.crate-tab:active { transform: scale(0.97); }
+.crate-tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--brass)); }
+.crate-tab .cnt { font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.78; }
+.crate-tab.active {
+  background: var(--surface-hover);
+  border-color: var(--dot, var(--brass));
+  color: var(--text);
+}
+
+.filter-pill {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(245, 238, 226, 0.05);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filter-pill.active {
+  background: var(--brass-soft);
+  border-color: rgba(228, 180, 94, 0.45);
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.notice-bar {
+  margin: 6px 0 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(228, 180, 94, 0.08);
+  border: 1px solid rgba(228, 180, 94, 0.24);
+  font-size: 12.5px;
+  color: #dfd1b8;
+  line-height: 1.48;
+}
+.notice-bar strong { color: var(--brass); }
+
+.grid-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 6px 2px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.grid-meta strong { color: var(--text); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+
+.sleeve {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  min-width: 0;
+}
+.sleeve:hover { background: var(--surface-hover); border-color: var(--line-strong); }
+.sleeve:active { transform: scale(0.98); }
+.sleeve.is-playing { border-color: var(--brass); }
+
+.cover-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0e0c0a; overflow: hidden; }
+.cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.badge.released { background: rgba(18, 22, 19, 0.8); color: var(--ok); border: 1px solid rgba(123, 201, 141, 0.35); }
+.badge.preorder { background: rgba(24, 19, 12, 0.85); color: var(--soon); border: 1px solid rgba(228, 180, 94, 0.42); }
+.badge.processing { background: rgba(26, 15, 12, 0.86); color: var(--proc); border: 1px solid rgba(232, 132, 107, 0.42); }
+
+.quick-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(228, 180, 94, 0.96);
+  color: #14110e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  cursor: pointer;
+}
+.quick-play:active { transform: scale(0.92); }
+.quick-play svg { width: 18px; height: 18px; fill: currentColor; }
+
+.sleeve-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sleeve-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.sleeve-artist {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sleeve-artist .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.sleeve-meta {
+  margin-top: 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #8f8474;
+  display: flex;
+  justify-content: space-between;
+}
+
+.track-flat { display: flex; flex-direction: column; gap: 6px; }
+.track-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  min-height: 56px;
+}
+.track-row.active { border-color: var(--brass); background: var(--surface-hover); }
+.track-row img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.tr-num { width: 30px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+.tr-main { min-width: 0; }
+.tr-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-dur { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted); }
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.icon-btn.fav-on { color: var(--fav); }
+.icon-btn svg { width: 19px; height: 19px; }
+
+.empty {
+  text-align: center;
+  padding: 46px 16px;
+  color: var(--muted);
+  background: var(--bg-2);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+/* Detail Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 6, 5, 0.74);
+  z-index: 60;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 32px;
+}
+.sheet-backdrop.open { display: flex; }
+@media (min-width: 720px) { .sheet-backdrop { align-items: center; padding: 24px; } }
+.sheet {
+  width: 100%;
+  max-width: 700px;
+  max-height: 88vh;
+  background: #1a1612;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 720px) { .sheet { border-radius: 20px; max-height: 84vh; } }
+.sheet-head { padding: 16px 16px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 14px; position: relative; }
+.sheet-cover { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; }
+.sheet-info { min-width: 0; flex: 1; padding-right: 40px; }
+.sheet-title { margin: 0; font-family: "Hahmlet", serif; font-size: 20px; line-height: 1.25; }
+.sheet-artist { margin: 5px 0 0; font-size: 13.5px; color: var(--brass); font-weight: 600; }
+.sheet-meta { margin: 6px 0 0; font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(245,238,226,0.08); color: var(--text); font-size: 22px; cursor: pointer;
+}
+.sheet-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.store-link {
+  min-height: 40px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.store-link.primary { background: var(--brass); color: #14110e; border-color: var(--brass); }
+.sheet-tracks { overflow-y: auto; padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 6px; }
+.sheet-track {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(245,238,226,0.03);
+  cursor: pointer;
+  min-height: 50px;
+}
+.sheet-track:hover { background: rgba(245,238,226,0.08); }
+.sheet-track.active { background: var(--brass-soft); border-color: rgba(228,180,94,0.45); }
+.sheet-track.disabled { cursor: default; opacity: 0.72; }
+.sheet-credit { margin: 10px 4px 2px; font-size: 11.5px; color: #8f8474; text-align: center; }
+
+/* Bottom Turntable Player */
+.player-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  background: rgba(20, 17, 14, 0.96);
+  border-top: 1px solid var(--line-strong);
+  backdrop-filter: blur(14px);
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.player-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.prog-row { display: flex; align-items: center; gap: 8px; }
+.prog-time { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); min-width: 34px; text-align: center; }
+.prog-track { flex: 1; height: 5px; border-radius: 999px; background: rgba(245,238,226,0.16); overflow: hidden; cursor: pointer; }
+.prog-fill { height: 100%; width: 0%; background: var(--brass); border-radius: 999px; }
+.player-main { display: flex; align-items: center; gap: 10px; }
+.disc-wrap {
+  width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at center, #2d2620 0 18%, #0f0d0b 19% 100%);
+  border: 1px solid rgba(228,180,94,0.4);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+}
+.disc-wrap img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.disc-wrap.spinning { animation: spin 7s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.p-info { min-width: 0; flex: 1; cursor: pointer; }
+.p-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.p-controls { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.p-btn {
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.p-btn.play { background: var(--brass); color: #14110e; }
+.p-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.p-btn:disabled { opacity: 0.35; cursor: default; }
+.p-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #8f8474; }
+.p-foot a { color: var(--brass); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.p-status { color: var(--proc); font-weight: 600; }
+
+.credit-footer { margin: 24px 0 8px; text-align: center; font-size: 12px; color: #8c8070; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 class="brand-title">내 음원 보관함</h1>
+      <p class="brand-sub">
+        <span>코드숨 · Noveride · RawGyeol · KISSA DAYS · Old Pop Odyssey</span>
+        <span class="mono" id="updatedLabel"></span>
+      </p>
+    </div>
+    <div class="top-right">
+      <button type="button" class="install-btn" id="installBtn">📲 홈 화면에 추가</button>
+      <div class="stats-chip" id="statsChip"></div>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="곡명 · 앨범명 · 아티스트 검색" autocomplete="off">
+      <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="strip" id="artistTabs" role="tablist"></div>
+    <div class="strip" id="stateFilters"></div>
+  </section>
+
+  <div class="notice-bar">
+    <span><strong>웹에서 바로 재생</strong>돼요! 현재 발매된 284곡은 30초 미리듣기로 연속 재생되며, 전곡 감상은 앨범 안의 Apple Music · Spotify 버튼으로 바로 이동할 수 있어요.</span>
+  </div>
+
+  <div class="grid-meta" id="gridMeta"></div>
+  <main id="content"></main>
+
+  <footer class="credit-footer">
+    Preview provided courtesy of iTunes · 안드로이드 크롬 메뉴 → 「홈 화면에 추가」로 앱처럼 설치할 수 있어요.
+  </footer>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <img class="sheet-cover" id="sheetCover" src="" alt="">
+      <div class="sheet-info">
+        <h2 class="sheet-title" id="sheetTitle"></h2>
+        <div class="sheet-artist" id="sheetArtist"></div>
+        <div class="sheet-meta" id="sheetMeta"></div>
+      </div>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-links" id="sheetLinks"></div>
+    <div class="sheet-tracks" id="sheetTracks"></div>
+  </div>
+</div>
+
+<div class="player-bar">
+  <div class="player-inner">
+    <div class="prog-row">
+      <span class="prog-time" id="curTime">0:00</span>
+      <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+      <span class="prog-time" id="durTime">0:30</span>
+    </div>
+    <div class="player-main">
+      <div class="disc-wrap" id="discWrap">
+        <img id="pCover" src="covers/oldpopodyssey-07-merry-christmas-old-friend.jpg" alt="">
+      </div>
+      <div class="p-info" id="pInfo">
+        <div class="p-title" id="pTitle">듣고 싶은 곡을 눌러 보세요</div>
+        <div class="p-sub" id="pSub">284곡 웹 즉시 재생 준비 완료</div>
+      </div>
+      <div class="p-controls">
+        <button class="p-btn" id="prevBtn" type="button" aria-label="이전 곡" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="p-btn play" id="playBtn" type="button" aria-label="재생/일시정지" disabled>
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="p-btn" id="nextBtn" type="button" aria-label="다음 곡" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="p-foot">
+      <span id="pFootText">Preview provided courtesy of iTunes</span>
+      <a id="pAppleLink" href="https://music.apple.com" target="_blank" rel="noopener" style="display:none;">Apple Music에서 전곡 듣기 ↗</a>
+    </div>
+  </div>
+</div>
+
+<audio id="audioEl" preload="none" playsinline></audio>
+<script src="catalog-data.js"></script>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.classList.add("show");
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.classList.remove("show");
+  });
+
+  const CATALOG = window.CATALOG || { fetched: "", artists: [] };
+  const ARTIST_COLORS = {
+    "코드숨": "#eb6a4d",
+    "Noveride": "#4ec5b8",
+    "RawGyeol": "#e4b45e",
+    "KISSA DAYS": "#ea7da6",
+    "Old Pop Odyssey": "#f2944b"
+  };
+
+  const releases = [];
+  const allTracks = [];
+  let playableCount = 0;
+
+  CATALOG.artists.forEach((artist) => {
+    const color = ARTIST_COLORS[artist.name] || "#e4b45e";
+    artist.releases.forEach((rel, ri) => {
+      const relId = `${artist.slug}__${ri}`;
+      const enrichedTracks = rel.tr.map((t) => {
+        const key = `${relId}__${t.n}`;
+        const streamUrl = t.fu || t.pu || "";
+        const isFull = Boolean(t.fu);
+        const item = {
+          key, relId,
+          artist: artist.name,
+          artistSlug: artist.slug,
+          color,
+          album: rel.t,
+          cover: rel.c,
+          state: rel.st,
+          releaseDate: rel.rd,
+          no: t.n,
+          title: t.t,
+          duration: t.d,
+          streamUrl,
+          isFull,
+          appleUrl: t.au || rel.am || "",
+          isrc: t.i
+        };
+        if (streamUrl) playableCount++;
+        allTracks.push(item);
+        return item;
+      });
+      releases.push({
+        id: relId,
+        artist: artist.name,
+        artistSlug: artist.slug,
+        color,
+        title: rel.t,
+        type: rel.ty,
+        releaseDate: rel.rd,
+        state: rel.st,
+        cover: rel.c,
+        upc: rel.upc,
+        hyperfollow: rel.hf,
+        spotify: rel.sp,
+        appleMusic: rel.am,
+        tracks: enrichedTracks,
+        playableTracks: enrichedTracks.filter((t) => t.streamUrl)
+      });
+    });
+  });
+
+  function releaseSortKey(r) {
+    if (r.state === "processing") return "9999-99-99";
+    return r.releaseDate || "0000-00-00";
+  }
+
+  function favStorageKey(k) { return "fav:" + k; }
+  function isFav(k) { try { return localStorage.getItem(favStorageKey(k)) === "1"; } catch { return false; } }
+  function toggleFav(k) {
+    try {
+      const fk = favStorageKey(k);
+      if (localStorage.getItem(fk) === "1") localStorage.removeItem(fk);
+      else localStorage.setItem(fk, "1");
+    } catch {}
+  }
+  function countFavs() { let n = 0; allTracks.forEach((t) => { if (isFav(t.key)) n++; }); return n; }
+
+  const ui = { artist: "ALL", state: "ALL", query: "", openRelId: null };
+  const audio = document.getElementById("audioEl");
+  const player = { queue: [], index: -1, current: null, isPlaying: false };
+
+  const updatedLabel = document.getElementById("updatedLabel");
+  const statsChip = document.getElementById("statsChip");
+  const searchInput = document.getElementById("searchInput");
+  const searchClear = document.getElementById("searchClear");
+  const artistTabs = document.getElementById("artistTabs");
+  const stateFilters = document.getElementById("stateFilters");
+  const gridMeta = document.getElementById("gridMeta");
+  const content = document.getElementById("content");
+  const sheetBackdrop = document.getElementById("sheetBackdrop");
+  const sheetCover = document.getElementById("sheetCover");
+  const sheetTitle = document.getElementById("sheetTitle");
+  const sheetArtist = document.getElementById("sheetArtist");
+  const sheetMeta = document.getElementById("sheetMeta");
+  const sheetLinks = document.getElementById("sheetLinks");
+  const sheetTracks = document.getElementById("sheetTracks");
+  const sheetClose = document.getElementById("sheetClose");
+  const pCover = document.getElementById("pCover");
+  const pTitle = document.getElementById("pTitle");
+  const pSub = document.getElementById("pSub");
+  const discWrap = document.getElementById("discWrap");
+  const pInfo = document.getElementById("pInfo");
+  const playBtn = document.getElementById("playBtn");
+  const playIcon = document.getElementById("playIcon");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const curTime = document.getElementById("curTime");
+  const durTime = document.getElementById("durTime");
+  const progTrack = document.getElementById("progTrack");
+  const progFill = document.getElementById("progFill");
+  const pFootText = document.getElementById("pFootText");
+  const pAppleLink = document.getElementById("pAppleLink");
+
+  updatedLabel.textContent = CATALOG.fetched ? `${CATALOG.fetched} 업데이트` : "";
+  statsChip.innerHTML = `<strong>${releases.length}</strong> 발매 · <strong>${allTracks.length}</strong>곡`;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function fmtSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  function stateLabel(r) {
+    if (r.state === "preorder") return r.releaseDate ? `예정 ${r.releaseDate.slice(5)}` : "발매 예정";
+    if (r.state === "processing") return "처리 중";
+    return "발매됨";
+  }
+  function heartSvg(filled) {
+    return filled
+      ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+  }
+
+  function renderArtistTabs() {
+    const items = [
+      { key: "ALL", label: "전체", count: releases.length, color: "#e4b45e" },
+      ...CATALOG.artists.map((a) => ({
+        key: a.name, label: a.name, count: a.releases.length, color: ARTIST_COLORS[a.name] || "#e4b45e"
+      }))
+    ];
+    artistTabs.innerHTML = items.map((it) => `
+      <button type="button" class="crate-tab ${ui.artist === it.key ? "active" : ""}" style="--dot:${it.color}" data-artist="${esc(it.key)}">
+        <span class="dot"></span><span>${esc(it.label)}</span><span class="cnt">${it.count}</span>
+      </button>
+    `).join("");
+    artistTabs.querySelectorAll(".crate-tab").forEach((btn) => {
+      btn.addEventListener("click", () => { ui.artist = btn.dataset.artist; renderArtistTabs(); renderContent(); });
+    });
+  }
+
+  function renderStateFilters() {
+    const favCnt = countFavs();
+    const list = [
+      { key: "ALL", label: "전체" },
+      { key: "released", label: "발매됨" },
+      { key: "preorder", label: "발매 예정" },
+      { key: "processing", label: "처리 중" },
+      { key: "fav", label: `♥ 즐겨찾기${favCnt ? " " + favCnt : ""}` }
+    ];
+    stateFilters.innerHTML = list.map((f) => `
+      <button type="button" class="filter-pill ${ui.state === f.key ? "active" : ""}" data-state="${f.key}">${esc(f.label)}</button>
+    `).join("");
+    stateFilters.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => { ui.state = btn.dataset.state; renderStateFilters(); renderContent(); });
+    });
+  }
+
+  function renderContent() {
+    const q = ui.query.trim().toLowerCase();
+    if (ui.state === "fav") {
+      const tracks = allTracks.filter((t) => {
+        if (!isFav(t.key)) return false;
+        if (ui.artist !== "ALL" && t.artist !== ui.artist) return false;
+        if (q && !(`${t.title} ${t.album} ${t.artist}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      gridMeta.innerHTML = `<span>즐겨찾기 <strong>${tracks.length}곡</strong></span><span>이 기기에 저장됨</span>`;
+      if (!tracks.length) {
+        content.innerHTML = `<div class="empty">아직 즐겨찾기한 곡이 없어요.<br>앨범을 열어 마음에 드는 곡에 ♥ 를 눌러 보세요!</div>`;
+        return;
+      }
+      content.innerHTML = `<div class="track-flat">${tracks.map((t) => `
+        <div class="track-row ${player.current?.key === t.key ? "active" : ""}" data-tkey="${esc(t.key)}">
+          <img src="${esc(t.cover)}" alt="">
+          <div class="tr-main">
+            <div class="tr-title">${esc(t.title)}</div>
+            <div class="tr-sub">${esc(t.artist)} · ${esc(t.album)}</div>
+          </div>
+          <span class="tr-dur">${t.streamUrl ? esc(t.duration || "0:30") : "예정"}</span>
+          <button type="button" class="icon-btn fav-on" data-fav="${esc(t.key)}" aria-label="즐겨찾기 해제">${heartSvg(true)}</button>
+        </div>
+      `).join("")}</div>`;
+      content.querySelectorAll("[data-fav]").forEach((btn) => {
+        btn.addEventListener("click", (e) => { e.stopPropagation(); toggleFav(btn.dataset.fav); renderStateFilters(); renderContent(); });
+      });
+      content.querySelectorAll(".track-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          const t = tracks.find((x) => x.key === row.dataset.tkey);
+          if (t && t.streamUrl) playTrack(t, tracks.filter((x) => x.streamUrl));
+          else if (t) openRelease(t.relId);
+        });
+      });
+      return;
+    }
+
+    const list = releases.filter((r) => {
+      if (ui.artist !== "ALL" && r.artist !== ui.artist) return false;
+      if (ui.state !== "ALL" && r.state !== ui.state) return false;
+      if (q) {
+        return (`${r.title} ${r.artist}`).toLowerCase().includes(q) ||
+          r.tracks.some((t) => t.title.toLowerCase().includes(q));
+      }
+      return true;
+    }).sort((a, b) => releaseSortKey(b).localeCompare(releaseSortKey(a)));
+
+    const totalTr = list.reduce((acc, r) => acc + r.tracks.length, 0);
+    const prevTr = list.reduce((acc, r) => acc + r.playableTracks.length, 0);
+    gridMeta.innerHTML = `<span><strong>${list.length}개</strong> 발매 · ${totalTr}곡</span><span>재생 가능 ${prevTr}곡</span>`;
+    if (!list.length) { content.innerHTML = `<div class="empty">조건에 맞는 발매작이 없어요.</div>`; return; }
+
+    content.innerHTML = `<div class="grid">${list.map((r) => {
+      const canPlay = r.playableTracks.length > 0;
+      return `
+        <div class="sleeve ${player.current?.relId === r.id ? "is-playing" : ""}" data-rel="${esc(r.id)}">
+          <div class="cover-wrap">
+            <img src="${esc(r.cover)}" alt="${esc(r.title)}" loading="lazy">
+            <span class="badge ${r.state}">${esc(stateLabel(r))}</span>
+            ${canPlay ? `<button type="button" class="quick-play" data-qplay="${esc(r.id)}" aria-label="${esc(r.title)} 바로 듣기"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>` : ""}
+          </div>
+          <div class="sleeve-body">
+            <div class="sleeve-title">${esc(r.title)}</div>
+            <div class="sleeve-artist"><span class="dot" style="background:${r.color}"></span><span>${esc(r.artist)}</span></div>
+            <div class="sleeve-meta"><span>${r.releaseDate ? esc(r.releaseDate) : "발매일 미정"}</span><span>${r.type === "single" ? "싱글" : r.tracks.length + "곡"}</span></div>
+          </div>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    content.querySelectorAll(".sleeve").forEach((el) => el.addEventListener("click", () => openRelease(el.dataset.rel)));
+    content.querySelectorAll("[data-qplay]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const r = releases.find((x) => x.id === btn.dataset.qplay);
+        if (r && r.playableTracks.length) playTrack(r.playableTracks[0], r.playableTracks);
+      });
+    });
+  }
+
+  function openRelease(relId) {
+    const r = releases.find((x) => x.id === relId);
+    if (!r) return;
+    ui.openRelId = relId;
+    sheetCover.src = r.cover;
+    sheetTitle.textContent = r.title;
+    sheetArtist.textContent = r.artist;
+    sheetMeta.innerHTML = [
+      `<span>${esc(stateLabel(r))}</span>`,
+      r.releaseDate ? `<span>${esc(r.releaseDate)}</span>` : "",
+      `<span>${r.tracks.length}곡</span>`,
+      r.upc ? `<span>UPC ${esc(r.upc)}</span>` : ""
+    ].filter(Boolean).join("");
+    const links = [];
+    if (r.appleMusic) links.push(`<a class="store-link primary" href="${esc(r.appleMusic)}" target="_blank" rel="noopener">Apple Music ↗</a>`);
+    if (r.spotify) links.push(`<a class="store-link" href="${esc(r.spotify)}" target="_blank" rel="noopener">Spotify ↗</a>`);
+    if (r.hyperfollow) links.push(`<a class="store-link" href="${esc(r.hyperfollow)}" target="_blank" rel="noopener">${r.state === "preorder" ? "사전 저장" : "HyperFollow"} ↗</a>`);
+    sheetLinks.innerHTML = links.join("");
+    renderSheetTracks(r);
+    sheetBackdrop.classList.add("open");
+  }
+
+  function renderSheetTracks(r) {
+    const notice = r.state === "processing"
+      ? `<div class="notice-bar"><span>디스트로키드에서 <strong>업로드 처리 중</strong>인 앨범이에요.</span></div>`
+      : r.state === "preorder"
+        ? `<div class="notice-bar"><span><strong>${esc(r.releaseDate)}</strong> 발매 예정 앨범이에요. HyperFollow에서 미리 저장할 수 있어요.</span></div>`
+        : "";
+    sheetTracks.innerHTML = notice + r.tracks.map((t) => {
+      const active = player.current?.key === t.key;
+      const fav = isFav(t.key);
+      const playable = Boolean(t.streamUrl);
+      return `
+        <div class="sheet-track ${active ? "active" : ""} ${playable ? "" : "disabled"}" data-tkey="${esc(t.key)}">
+          <div class="tr-num">${active && player.isPlaying ? "♪" : t.no}</div>
+          <div class="tr-main">
+            <div class="tr-title">${esc(t.title)}</div>
+            <div class="tr-sub">${playable ? (t.isFull ? "전곡 스트리밍" : "30초 미리듣기") : (r.state === "preorder" ? "발매 예정" : "처리 중")}${t.isrc ? " · " + esc(t.isrc) : ""}</div>
+          </div>
+          <span class="tr-dur">${esc(t.duration || "—")}</span>
+          <button type="button" class="icon-btn ${fav ? "fav-on" : ""}" data-sfav="${esc(t.key)}" aria-label="즐겨찾기">${heartSvg(fav)}</button>
+        </div>
+      `;
+    }).join("") + (r.playableTracks.length ? `<div class="sheet-credit">Preview provided courtesy of iTunes</div>` : "");
+    sheetTracks.querySelectorAll("[data-sfav]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation(); toggleFav(btn.dataset.sfav); renderStateFilters(); renderSheetTracks(r);
+        if (ui.state === "fav") renderContent();
+      });
+    });
+    sheetTracks.querySelectorAll(".sheet-track").forEach((row) => {
+      row.addEventListener("click", () => {
+        const t = r.tracks.find((x) => x.key === row.dataset.tkey);
+        if (t && t.streamUrl) playTrack(t, r.playableTracks);
+      });
+    });
+  }
+
+  function closeSheet() { sheetBackdrop.classList.remove("open"); ui.openRelId = null; }
+
+  function updateMediaSession(t) {
+    if (!("mediaSession" in navigator) || !t) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t.title,
+      artist: t.artist,
+      album: t.album,
+      artwork: [{ src: new URL(t.cover, location.href).href, sizes: "400x400", type: "image/jpeg" }]
+    });
+    navigator.mediaSession.setActionHandler("play", () => audio.play());
+    navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+    navigator.mediaSession.setActionHandler("previoustrack", () => { if (player.index > 0) playTrack(player.queue[player.index - 1], player.queue); });
+    navigator.mediaSession.setActionHandler("nexttrack", () => { if (player.index >= 0 && player.index < player.queue.length - 1) playTrack(player.queue[player.index + 1], player.queue); });
+  }
+
+  function updatePlayUI() {
+    const t = player.current;
+    playBtn.disabled = !t;
+    prevBtn.disabled = player.index <= 0;
+    nextBtn.disabled = player.index < 0 || player.index >= player.queue.length - 1;
+    playIcon.innerHTML = player.isPlaying
+      ? `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`
+      : `<path d="M8 5v14l11-7z"/>`;
+    discWrap.classList.toggle("spinning", player.isPlaying);
+    if (t) {
+      pCover.src = t.cover;
+      pTitle.textContent = t.title;
+      pSub.textContent = `${t.artist} · ${t.album}`;
+      if (t.appleUrl) { pAppleLink.href = t.appleUrl; pAppleLink.style.display = "inline"; }
+      else pAppleLink.style.display = "none";
+    }
+    if (ui.openRelId) {
+      const r = releases.find((x) => x.id === ui.openRelId);
+      if (r) renderSheetTracks(r);
+    }
+  }
+
+  function playTrack(track, queue) {
+    if (!track || !track.streamUrl) return;
+    if (queue && queue.length) {
+      player.queue = queue;
+      player.index = queue.findIndex((x) => x.key === track.key);
+    }
+    player.current = track;
+    pFootText.className = "";
+    pFootText.textContent = track.isFull ? "전곡 스트리밍" : "Preview provided courtesy of iTunes";
+    progFill.style.width = "0%";
+    curTime.textContent = "0:00";
+    durTime.textContent = track.isFull ? (track.duration || "--:--") : "0:30";
+
+    audio.src = track.streamUrl;
+    updateMediaSession(track);
+    audio.play().then(() => {
+      player.isPlaying = true;
+      updatePlayUI();
+      renderContent();
+    }).catch(() => {
+      player.isPlaying = false;
+      pFootText.className = "p-status";
+      pFootText.textContent = "재생 버튼을 다시 눌러 주세요";
+      updatePlayUI();
+    });
+    updatePlayUI();
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (!player.current) return;
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+  prevBtn.addEventListener("click", () => { if (player.index > 0) playTrack(player.queue[player.index - 1], player.queue); });
+  nextBtn.addEventListener("click", () => { if (player.index >= 0 && player.index < player.queue.length - 1) playTrack(player.queue[player.index + 1], player.queue); });
+
+  audio.addEventListener("timeupdate", () => {
+    const d = audio.duration || 30;
+    const c = audio.currentTime || 0;
+    curTime.textContent = fmtSec(c);
+    durTime.textContent = fmtSec(d);
+    progFill.style.width = `${Math.min(100, (c / d) * 100)}%`;
+  });
+  audio.addEventListener("play", () => { player.isPlaying = true; updatePlayUI(); });
+  audio.addEventListener("pause", () => { player.isPlaying = false; updatePlayUI(); });
+  audio.addEventListener("ended", () => {
+    if (player.index >= 0 && player.index < player.queue.length - 1) playTrack(player.queue[player.index + 1], player.queue);
+    else { player.isPlaying = false; updatePlayUI(); }
+  });
+  audio.addEventListener("error", () => {
+    player.isPlaying = false;
+    pFootText.className = "p-status";
+    pFootText.textContent = "음원을 불러오지 못했어요 (잠시 후 다시 시도)";
+    updatePlayUI();
+  });
+
+  progTrack.addEventListener("click", (e) => {
+    if (!audio.duration) return;
+    const rect = progTrack.getBoundingClientRect();
+    audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
+  });
+
+  pInfo.addEventListener("click", () => { if (player.current) openRelease(player.current.relId); });
+  discWrap.addEventListener("click", () => { if (player.current) openRelease(player.current.relId); });
+  sheetClose.addEventListener("click", closeSheet);
+  sheetBackdrop.addEventListener("click", (e) => { if (e.target === sheetBackdrop) closeSheet(); });
+  searchInput.addEventListener("input", () => { ui.query = searchInput.value; searchClear.classList.toggle("show", Boolean(ui.query)); renderContent(); });
+  searchClear.addEventListener("click", () => { searchInput.value = ""; ui.query = ""; searchClear.classList.remove("show"); renderContent(); searchInput.focus(); });
+
+  renderArtistTabs();
+  renderStateFilters();
+  renderContent();
+  pSub.textContent = `${playableCount}곡 웹 즉시 재생 준비 완료`;
+})();
+</script>
+</body>
+</html>
