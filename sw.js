@@ -1,3 +1,4 @@
+// label-player cache v2026-12-31 · activate시 자동 새로고침
 const CACHE = "label-player-2026-12-31";
 const SHELL = [
   "./",
