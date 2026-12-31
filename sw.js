@@ -19,7 +19,10 @@ self.addEventListener("activate", (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ type: "window" }))
-      .then((list) => Promise.all(list.map((c) => c.navigate(c.url).catch(() => null))))
+      .then((list) => {
+        // Reload open tabs after the new version takes over (not awaited: navigation needs this activate to finish)
+        list.forEach((c) => setTimeout(() => c.navigate(c.url).catch(() => null), 0));
+      })
   );
 });
 
