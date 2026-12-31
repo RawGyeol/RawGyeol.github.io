@@ -1,4 +1,4 @@
-const CACHE = "label-player-v1";
+const CACHE = "label-player-2026-12-31";
 const SHELL = [
   "./",
   "./index.html",
